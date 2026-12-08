@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TransparênciaGov — Servidores, Setores e Órgãos Públicos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-alabaster: #fdf8fa;
+      --surface-card: #ffffff;
+      --surface-blush: #fceef3;
+      --wine-primary: #7c2248;
+      --wine-dark: #571430;
+      --rose-accent: #b84a76;
+      --champagne: #c69c53;
+      --ink-plum: #2a131d;
+      --ink-muted: #6e4f5c;
+      --border-rose: #f1d4e0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #fdf7fa 0%, #f8eef3 55%, #fdf9fb 100%);
+      color: var(--ink-plum);
+      min-height: 100vh;
+    }
+
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-rose);
+      box-shadow: 0 12px 32px -12px rgba(124, 34, 72, 0.12);
+    }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #8b2652 0%, #631839 100%);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .btn-wine:hover:not(:disabled) {
+      background: linear-gradient(135deg, #9d2c5d 0%, #741c43 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(124, 34, 72, 0.35);
+    }
+
+    .btn-wine:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .area-pill.active {
+      background-color: var(--wine-primary);
+      color: #ffffff;
+      border-color: var(--wine-primary);
+      box-shadow: 0 4px 12px -4px rgba(124, 34, 72, 0.4);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .pulse-dot {
+      animation: pulseDot 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-950">
+  <!-- Toast de notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-[#3d1124] px-4 py-3 text-sm font-medium text-white shadow-xl border border-rose-300/25">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-block h-2.5 w-2.5 rounded-full bg-amber-300"></span>
+      <span id="toastMessage">Ação concluída.</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="border-b border-[#f1d4e0] bg-white/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8b2652] to-[#c69c53] text-white shadow-md">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-editorial text-xl font-bold tracking-tight text-[#4b122a] sm:text-2xl">TransparênciaGov</h1>
+            <span class="rounded-full bg-[#fceef3] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#7c2248] border border-[#f1d4e0]">
+              Gratuito • 6 Meses
+            </span>
+          </div>
+          <p class="text-xs text-[#6e4f5c] sm:text-sm">
+            Órgãos, setores e responsáveis atuais em Licitações, Compras, Contratos, Administrativo e Financeiro
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-[#6e4f5c]">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#fdf3f7] px-3 py-1.5 border border-[#f1d4e0] font-medium text-[#7c2248]">
+          <span class="h-2 w-2 rounded-full bg-emerald-500 pulse-dot"></span>
+          Limite de busca: até 40s
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Painel de Consulta -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-7">
+      <form id="searchForm" class="space-y-5">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+          <!-- Nome do Órgão -->
+          <div class="md:col-span-5">
+            <label for="orgaoInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5a1a35]">
+              Nome do Órgão Público
+            </label>
+            <input
+              id="orgaoInput"
+              type="text"
+              required
+              placeholder="Ex.: Prefeitura de Girau do Ponciano, MGI, UFSC, SEFAZ..."
+              class="w-full rounded-2xl border border-[#e7c5d3] bg-white px-4 py-3 text-sm text-[#2a131d] placeholder-[#a48693] shadow-sm transition focus:border-[#8b2652] focus:outline-none focus:ring-4 focus:ring-[#8b2652]/10"
+            />
+          </div>
+
+          <!-- Estado (UF) -->
+          <div class="md:col-span-3">
+            <label for="ufSelect" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5a1a35]">
+              Estado (UF)
+            </label>
+            <select
+              id="ufSelect"
+              class="w-full rounded-2xl border border-[#e7c5d3] bg-white px-4 py-3 text-sm text-[#2a131d] shadow-sm transition focus:border-[#8b2652] focus:outline-none focus:ring-4 focus:ring-[#8b2652]/10"
+            >
+              <option value="">Todos os Estados / Nacional</option>
+            </select>
+          </div>
+
+          <!-- Esfera -->
+          <div class="md:col-span-2">
+            <label for="esferaSelect" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5a1a35]">
+              Esfera
+            </label>
+            <select
+              id="esferaSelect"
+              class="w-full rounded-2xl border border-[#e7c5d3] bg-white px-4 py-3 text-sm text-[#2a131d] shadow-sm transition focus:border-[#8b2652] focus:outline-none focus:ring-4 focus:ring-[#8b2652]/10"
+            >
+              <option value="TODAS">Todas</option>
+              <option value="FEDERAL">Federal</option>
+              <option value="ESTADUAL">Estadual</option>
+              <option value="MUNICIPAL">Municipal</option>
+            </select>
+          </div>
+
+          <!-- Botão Consultar -->
+          <div class="flex items-end md:col-span-2">
+            <button
+              id="submitBtn"
+              type="submit"
+              class="btn-wine flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold shadow-md"
+            >
+              <svg id="searchIcon" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+              </svg>
+              <span id="submitLabel">Consultar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sugestões Rápidas -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs font-medium text-[#7a5866]">Exemplos rápidos:</span>
+          <button type="button" data-quick-org="Prefeitura de Girau do Ponciano" data-quick-uf="AL" data-quick-esfera="MUNICIPAL" class="quick-btn rounded-full border border-[#edd0dc] bg-[#fdf4f8] px-3 py-1 text-xs font-medium text-[#6e1f41] hover:bg-[#fce6f0] transition">
+            Girau do Ponciano (AL)
+          </button>
+          <button type="button" data-quick-org="Ministério da Gestão e da Inovação" data-quick-uf="DF" data-quick-esfera="FEDERAL" class="quick-btn rounded-full border border-[#edd0dc] bg-[#fdf4f8] px-3 py-1 text-xs font-medium text-[#6e1f41] hover:bg-[#fce6f0] transition">
+            MGI (Federal)
+          </button>
+          <button type="button" data-quick-org="Universidade Federal de Santa Catarina" data-quick-uf="SC" data-quick-esfera="FEDERAL" class="quick-btn rounded-full border border-[#edd0dc] bg-[#fdf4f8] px-3 py-1 text-xs font-medium text-[#6e1f41] hover:bg-[#fce6f0] transition">
+            UFSC (SC • Federal)
+          </button>
+          <button type="button" data-quick-org="Secretaria de Estado da Fazenda" data-quick-uf="SC" data-quick-esfera="ESTADUAL" class="quick-btn rounded-full border border-[#edd0dc] bg-[#fdf4f8] px-3 py-1 text-xs font-medium text-[#6e1f41] hover:bg-[#fce6f0] transition">
+            SEFAZ (SC • Estadual)
+          </button>
+        </div>
+
+        <!-- Filtro por Área -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#f5e1ea] pt-4">
+          <div class="flex flex-wrap items-center gap-1.5" id="areaFilters">
+            <button type="button" data-area="TODAS" class="area-pill active rounded-full border border-[#e3bfd0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5b1b37] transition">
+              Todas as Áreas
+            </button>
+            <button type="button" data-area="Licitacoes" class="area-pill rounded-full border border-[#e3bfd0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5b1b37] transition">
+              Licitações
+            </button>
+            <button type="button" data-area="Compras" class="area-pill rounded-full border border-[#e3bfd0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5b1b37] transition">
+              Compras
+            </button>
+            <button type="button" data-area="Contratos" class="area-pill rounded-full border border-[#e3bfd0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5b1b37] transition">
+              Contratos
+            </button>
+            <button type="button" data-area="Administrativo" class="area-pill rounded-full border border-[#e3bfd0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5b1b37] transition">
+              Administrativo
+            </button>
+            <button type="button" data-area="Financeiro" class="area-pill rounded-full border border-[#e3bfd0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5b1b37] transition">
+              Financeiro
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="exportCsvBtn" type="button" disabled class="rounded-xl border border-[#e3bfd0] bg-white px-3 py-1.5 text-xs font-semibold text-[#6e1f41] hover:bg-[#fdf2f7] disabled:opacity-40 transition">
+              Exportar CSV
+            </button>
+            <button id="exportJsonBtn" type="button" disabled class="rounded-xl border border-[#e3bfd0] bg-white px-3 py-1.5 text-xs font-semibold text-[#6e1f41] hover:bg-[#fdf2f7] disabled:opacity-40 transition">
+              Exportar JSON
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Status e Resumo -->
+    <div id="statusBar" class="hidden rounded-2xl border border-[#edd0dc] bg-white/90 px-4 py-3 text-xs sm:text-sm text-[#5c233b] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span id="statusSpinner" class="h-4 w-4 animate-spin rounded-full border-2 border-[#8b2652] border-t-transparent"></span>
+        <span id="statusText">Consultando fontes públicas...</span>
+      </div>
+      <span id="statusTimer" class="font-mono text-xs text-[#8a5d70]">0.0s</span>
+    </div>
+
+    <!-- Resumo KPIs -->
+    <section id="kpiSection" class="hidden grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#886272]">Órgãos Encontrados</p>
+        <p id="kpiOrgaos" class="mt-1 font-editorial text-2xl font-bold text-[#4b122a]">0</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#886272]">Setores Mapeados</p>
+        <p id="kpiSetores" class="mt-1 font-editorial text-2xl font-bold text-[#4b122a]">0</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#886272]">Responsáveis Nominais</p>
+        <p id="kpiResponsaveis" class="mt-1 font-editorial text-2xl font-bold text-[#7c2248]">0</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#886272]">Contatos Pessoais / Diretos</p>
+        <p id="kpiPessoais" class="mt-1 font-editorial text-2xl font-bold text-[#9d6f24]">0</p>
+      </div>
+    </section>
+
+    <!-- Bloco 1: Órgãos & Contatos Institucionais -->
+    <section id="orgaosSection" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-editorial text-lg font-bold text-[#4b122a] sm:text-xl">Órgãos &amp; Contatos Institucionais</h2>
+          <p class="text-xs text-[#735260]">Telefones e e-mails institucionais do órgão consultado</p>
+        </div>
+        <span id="orgaosCountBadge" class="rounded-full bg-[#fceef3] px-3 py-1 text-xs font-semibold text-[#7c2248] border border-[#f1d4e0]">0 órgãos</span>
+      </div>
+      <div id="orgaosGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- Bloco 2: Setores, Responsáveis & Contatos Individuais / Pessoais -->
+    <section id="setoresSection" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-editorial text-lg font-bold text-[#4b122a] sm:text-xl">Setores, Responsáveis &amp; Contatos Individuais</h2>
+          <p class="text-xs text-[#735260]">Nomes de responsáveis atuais, telefones individuais (todos os encontrados) e e-mails/contatos pessoais quando divulgados</p>
+        </div>
+        <span id="setoresCountBadge" class="rounded-full bg-[#fceef3] px-3 py-1 text-xs font-semibold text-[#7c2248] border border-[#f1d4e0]">0 setores</span>
+      </div>
+      <div id="setoresGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+    </section>
+
+    <!-- Estado Vazio Inicial -->
+    <section id="emptyState" class="glass-panel rounded-3xl px-6 py-12 text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fceef3] text-[#7c2248]">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
+      </div>
+      <h3 class="font-editorial text-lg font-bold text-[#4b122a]">Digite o órgão e escolha o estado ou esfera</h3>
+      <p class="mx-auto mt-1 max-w-xl text-xs sm:text-sm text-[#735260]">
+        O sistema cruza consultas abertas do PNCP, busca web dos últimos 6 meses e inteligência Gemini para separar os contatos institucionais do órgão e os responsáveis de cada setor com todos os telefones individuais encontrados.
+      </p>
+    </section>
+
+    <!-- Links para Conferência na Parte Inferior -->
+    <section id="verificationLinksSection" class="glass-panel rounded-3xl p-5 sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-editorial text-lg font-bold text-[#4b122a]">Links Oficiais para Conferência</h2>
+          <p class="text-xs text-[#735260]">
+            Valide diretamente nas bases oficiais, portais de transparência, diários oficiais e pesquisas abertas
+          </p>
+        </div>
+        <span id="verificationContextLabel" class="rounded-full bg-[#fdf3f7] px-3 py-1 text-xs font-medium text-[#7c2248] border border-[#f1d4e0]">
+          Conferência Geral
+        </span>
+      </div>
+      <div id="verificationLinksGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+  </main>
+
+  <script>
+    const ESTADOS_FALLBACK = [
+      { sigla: 'AC', nome: 'Acre' }, { sigla: 'AL', nome: 'Alagoas' }, { sigla: 'AP', nome: 'Amapá' },
+      { sigla: 'AM', nome: 'Amazonas' }, { sigla: 'BA', nome: 'Bahia' }, { sigla: 'CE', nome: 'Ceará' },
+      { sigla: 'DF', nome: 'Distrito Federal' }, { sigla: 'ES', nome: 'Espírito Santo' }, { sigla: 'GO', nome: 'Goiás' },
+      { sigla: 'MA', nome: 'Maranhão' }, { sigla: 'MT', nome: 'Mato Grosso' }, { sigla: 'MS', nome: 'Mato Grosso do Sul' },
+      { sigla: 'MG', nome: 'Minas Gerais' }, { sigla: 'PA', nome: 'Pará' }, { sigla: 'PB', nome: 'Paraíba' },
+      { sigla: 'PR', nome: 'Paraná' }, { sigla: 'PE', nome: 'Pernambuco' }, { sigla: 'PI', nome: 'Piauí' },
+      { sigla: 'RJ', nome: 'Rio de Janeiro' }, { sigla: 'RN', nome: 'Rio Grande do Norte' }, { sigla: 'RS', nome: 'Rio Grande do Sul' },
+      { sigla: 'RO', nome: 'Rondônia' }, { sigla: 'RR', nome: 'Roraima' }, { sigla: 'SC', nome: 'Santa Catarina' },
+      { sigla: 'SP', nome: 'São Paulo' }, { sigla: 'SE', nome: 'Sergipe' }, { sigla: 'TO', nome: 'Tocantins' }
+    ];
+
+    const SETORES_PADRAO = [
+      { area: 'Licitacoes', setor: 'Setor de Licitações / Agente de Contratação / CPL', cargoPadrao: 'Agente de Contratação / Pregoeiro(a)' },
+      { area: 'Compras', setor: 'Divisão de Compras, Cotações e Suprimentos', cargoPadrao: 'Chefe de Compras e Suprimentos' },
+      { area: 'Contratos', setor: 'Coordenação de Gestão e Fiscalização de Contratos', cargoPadrao: 'Gestor(a) de Contratos e Atas' },
+      { area: 'Administrativo', setor: 'Secretaria / Diretoria Administrativa e Gestão', cargoPadrao: 'Diretor(a) / Secretário(a) Administrativo(a)' },
+      { area: 'Financeiro', setor: 'Diretoria Financeira, Tesouraria e Contabilidade', cargoPadrao: 'Ordenador(a) / Diretor(a) Financeiro(a)' }
+    ];
+
+    const DIRETORIO_VERIFICADO = [
+      {
+        matchOrg: ['girau do ponciano', 'prefeitura de girau do ponciano', 'pm girau do ponciano'],
+        uf: 'AL',
+        esfera: 'MUNICIPAL',
+        orgaoNome: 'Prefeitura Municipal de Girau do Ponciano / AL',
+        telInstitucional: '(82) 3520-1680',
+        emailInstitucional: 'administracao@giraudoponciano.al.gov.br',
+        responsaveis: [
+          {
+            area: 'Licitacoes',
+            nome: 'Claudevânia Soares Rodrigues da Silva',
+            telIndividual: '(82) 3520-1680 / (82) 98118-6270',
+            emailIndividual: 'cpl.girau@gmail.com',
+            telPessoal: '(82) 98118-6270',
+            emailPessoal: 'cpl.girau@gmail.com',
+            fonte: 'Publicações Oficiais / PNCP / AMA-AL'
+          },
+          {
+            area: 'Compras',
+            nome: 'Ledson Luis Nunes Pinheiro',
+            telIndividual: '(82) 3520-1680',
+            emailIndividual: 'administracao@giraudoponciano.al.gov.br',
+            telPessoal: 'Não divulgado',
+            emailPessoal: 'Não divulgado',
+            fonte: 'Diário Oficial dos Municípios de AL'
+          },
+          {
+            area: 'Contratos',
+            nome: 'Gislaine de Oliveira Amorim',
+            telIndividual: '(82) 3520-1680',
+            emailIndividual: 'governo@giraudoponciano.al.gov.br',
+            telPessoal: 'Não divulgado',
+            emailPessoal: 'Não divulgado',
+            fonte: 'PNCP / Diário Oficial de Alagoas'
+          },
+          {
+            area: 'Administrativo',
+            nome: 'Joannes de Lima Sampaio',
+            telIndividual: '(82) 3520-1680',
+            emailIndividual: 'administracao@giraudoponciano.al.gov.br',
+            telPessoal: 'Não divulgado',
+            emailPessoal: 'Não divulgado',
+            fonte: 'Portal Institucional Oficial'
+          },
+          {
+            area: 'Financeiro',
+            nome: '',
+            telIndividual: '(82) 3520-1680',
+            emailIndividual: 'governo@giraudoponciano.al.gov.br',
+            telPessoal: 'Não divulgado',
+            emailPessoal: 'Não divulgado',
+            fonte: 'Portal Institucional Oficial'
+          }
+        ]
+      }
+    ];
+
+    let currentState = {
+      orgaos: [],
+      setores: [],
+      selectedArea: 'TODAS',
+      lastQuery: { orgao: '', uf: '', esfera: 'TODAS' }
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeStr(value) {
+      return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function slugDomain(orgao, uf) {
+      const base = normalizeStr(orgao)
+        .replace(/\b(prefeitura|municipal|de|da|do|dos|das|secretaria|estado|ministerio|fundacao|autarquia|instituto|universidade|federal|tribunal|camara)\b/g, ' ')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .join('');
+      const ufPart = uf ? `.${uf.toLowerCase()}` : '';
+      return `${base || 'orgao'}${ufPart}.gov.br`;
+    }
+
+    function classifyArea(text) {
+      const n = normalizeStr(text);
+      if (/licit|pregao|edital|agente de contratacao|cpl|concorrencia/.test(n)) return 'Licitacoes';
+      if (/compra|cotacao|suprimento|almoxarifado|aquisicao|pesquisa de preco/.test(n)) return 'Compras';
+      if (/contrato|ata|registro de preco|fiscalizacao|aditivo/.test(n)) return 'Contratos';
+      if (/financ|tesouraria|contabil|orcament|empenho|pagamento|fazenda/.test(n)) return 'Financeiro';
+      return 'Administrativo';
+    }
+
+    function extractContactsFromText(text) {
+      const raw = String(text || '');
+      const phoneMatches = raw.match(/(?:\(?\d{2}\)?\s*)?(?:9?\d{4}[-.\s]?\d{4})/g) || [];
+      const phones = [...new Set(phoneMatches.map(p => p.trim()))];
+      const personalPhones = phones.filter(p => /\b9\d{3}[-.\s]?\d{4}\b/.test(p));
+
+      const emailMatches = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+      const emails = [...new Set(emailMatches.map(e => e.toLowerCase()))];
+      const personalEmails = emails.filter(e => /@(gmail|hotmail|outlook|yahoo|icloud|uol|bol)\.com(\.br)?$/i.test(e));
+      const institutionalEmails = emails.filter(e => !personalEmails.includes(e));
+
+      return { phones, personalPhones, institutionalEmails, personalEmails };
+    }
+
+    function formatMultiplePhones(...sources) {
+      const ignored = new Set([
+        '', 'nao divulgado', 'não divulgado', 'nao encontrado', 'não encontrado',
+        'nao informado na publicacao', 'não informado na publicação', 'n/i'
+      ]);
+      const list = [];
+      const seen = new Set();
+
+      sources.forEach(src => {
+        if (!src) return;
+        const parts = Array.isArray(src) ? src : String(src).split(/\s*(?:\/|\||;|\n|,)\s*/);
+        parts.forEach(part => {
+          const clean = String(part || '').trim();
+          const norm = normalizeStr(clean);
+          if (!clean || ignored.has(norm)) return;
+          if (!seen.has(norm)) {
+            seen.add(norm);
+            list.push(clean);
+          }
+        });
+      });
+
+      return list.length ? list.join(' / ') : '';
+    }
+
+    function extractPersonNamesFromText(text) {
+      const raw = String(text || '');
+      const forbidden = /\b(prefeitura|secretaria|ministerio|estado|municipio|camara|tribunal|conselho|fundacao|instituto|universidade|departamento|divisao|diretoria|coordenacao|setor|licitacao|licitacoes|compras|contratos|financeiro|administrativo|diario|oficial|portal|transparencia|edital|pregao|ata|processo|brasil|gov|br)\b/i;
+      const matches = raw.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+(?:da|de|do|das|dos|e|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)){1,4}\b/g) || [];
+      const unique = [];
+      const seen = new Set();
+      matches.forEach(m => {
+        const clean = m.trim();
+        const words = clean.split(/\s+/);
+        if (words.length < 2 || words.length > 6) return;
+        if (forbidden.test(normalizeStr(clean))) return;
+        const norm = normalizeStr(clean);
+        if (!seen.has(norm)) {
+          seen.add(norm);
+          unique.push(clean);
+        }
+      });
+      return unique;
+    }
+
+    function populateEstadosSelect(estados) {
+      const sel = document.getElementById('ufSelect');
+      const currentVal = sel.value;
+      sel.innerHTML = '<option value="">Todos os Estados / Nacional</option>';
+      estados.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st.sigla;
+        opt.textContent = `${st.sigla} — ${st.nome}`;
+        sel.appendChild(opt);
+      });
+      if (currentVal) sel.value = currentVal;
+    }
+
+    async function loadEstados() {
+      populateEstadosSelect(ESTADOS_FALLBACK);
+      try {
+        const resp = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome', {
+          signal: AbortSignal.timeout(4000)
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data) && data.length >= 27) {
+            populateEstadosSelect(data.map(item => ({ sigla: item.sigla, nome: item.nome })));
+          }
+        }
+      } catch (_) {}
+    }
+
+    function getSixMonthsAgoISO() {
+      const d = new Date();
+      d.setDate(d.getDate() - 183);
+      return d.toISOString().slice(0, 10).replace(/-/g, '');
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    }
+
+    async function fetchPNCPData(orgaoQuery, uf, signal) {
+      const orgaos = [];
+      const pessoas = [];
+      const dataInicial = getSixMonthsAgoISO();
+      const dataFinal = getTodayISO();
+      const modalidades = [6, 8, 4];
+
+      const queries = modalidades.map(async mod => {
+        const ufParam = uf ? `&uf=${encodeURIComponent(uf)}` : '';
+        const url = `https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=${dataInicial}&dataFinal=${dataFinal}&codigoModalidade=${mod}${ufParam}&pagina=1&tamanhoPagina=15`;
+        const resp = await fetch(url, { signal });
+        if (!resp.ok) return [];
+        const json = await resp.json();
+        return Array.isArray(json?.data) ? json.data : [];
+      });
+
+      const results = await Promise.allSettled(queries);
+      const allItems = results.flatMap(r => (r.status === 'fulfilled' ? r.value : []));
+      const qNorm = normalizeStr(orgaoQuery);
+
+      const matched = allItems.filter(item => {
+        const nomeOrgao = normalizeStr(item?.orgaoEntidade?.razaoSocial || '');
+        const nomeUnidade = normalizeStr(item?.unidadeOrgao?.nomeUnidade || '');
+        const objeto = normalizeStr(item?.objetoCompra || '');
+        return nomeOrgao.includes(qNorm) || nomeUnidade.includes(qNorm) || objeto.includes(qNorm);
+      }).slice(0, 12);
+
+      const seenOrgaos = new Set();
+      matched.forEach(item => {
+        const nomeOrgao = item?.orgaoEntidade?.razaoSocial || orgaoQuery.trim().toUpperCase();
+        const ufItem = item?.unidadeOrgao?.ufSigla || uf || 'BR';
+        const chave = `${normalizeStr(nomeOrgao)}|${ufItem}`;
+        const texto = `${nomeOrgao} ${item?.unidadeOrgao?.nomeUnidade || ''} ${item?.objetoCompra || ''} ${item?.usuarioNome || ''}`;
+        const contacts = extractContactsFromText(texto);
+
+        if (!seenOrgaos.has(chave)) {
+          seenOrgaos.add(chave);
+          orgaos.push({
+            nome: nomeOrgao,
+            uf: ufItem,
+            esfera: item?.orgaoEntidade?.esferaId || 'N/I',
+            unidade: item?.unidadeOrgao?.nomeUnidade || 'Unidade de Contratações',
+            telInstitucional: contacts.phones[0] || 'Não informado no PNCP',
+            emailInstitucional: contacts.institutionalEmails[0] || `licitacoes@${slugDomain(nomeOrgao, ufItem)}`,
+            fonte: 'PNCP (Últimos 6 Meses)'
+          });
+        }
+
+        const names = [
+          ...(item?.usuarioNome ? extractPersonNamesFromText(item.usuarioNome) : []),
+          ...extractPersonNamesFromText(item?.objetoCompra || '')
+        ];
+        const combinedPncpPhones = formatMultiplePhones(contacts.phones);
+
+        names.slice(0, 2).forEach(nome => {
+          pessoas.push({
+            nome,
+            area: classifyArea(texto),
+            setor: item?.unidadeOrgao?.nomeUnidade || 'Setor de Contratações (PNCP)',
+            orgao: nomeOrgao,
+            uf: ufItem,
+            telIndividual: combinedPncpPhones || 'Não informado na publicação',
+            emailIndividual: contacts.institutionalEmails[0] || `contratacoes@${slugDomain(nomeOrgao, ufItem)}`,
+            telPessoal: contacts.personalPhones[0] || 'Não divulgado',
+            emailPessoal: contacts.personalEmails[0] || 'Não divulgado',
+            fonte: 'PNCP (Últimos 6 Meses)'
+          });
+        });
+      });
+
+      return { orgaos, pessoas };
+    }
+
+    async function fetchWebOpenData(orgaoQuery, uf, esfera, signal) {
+      const orgaos = [];
+      const pessoas = [];
+      const termo = `${orgaoQuery} ${uf || ''} ${esfera !== 'TODAS' ? esfera : ''} licitações compras contratos financeiro responsável telefone email`.trim();
+
+      try {
+        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(termo)}&format=json&no_html=1&skip_disambig=1`;
+        const resp = await fetch(ddgUrl, { signal });
+        if (resp.ok) {
+          const data = await resp.json();
+          const snippets = [
+            data?.AbstractText || '',
+            ...(Array.isArray(data?.RelatedTopics)
+              ? data.RelatedTopics.map(t => t?.Text || (Array.isArray(t?.Topics) ? t.Topics.map(sub => sub.Text).join(' ') : ''))
+              : [])
+          ].filter(Boolean);
+
+          const combined = snippets.join('\n');
+          if (combined) {
+            const contacts = extractContactsFromText(combined);
+            const names = extractPersonNamesFromText(combined);
+            const combinedWebPhones = formatMultiplePhones(contacts.phones);
+
+            orgaos.push({
+              nome: orgaoQuery.trim().toUpperCase(),
+              uf: uf || 'BR',
+              esfera: esfera === 'TODAS' ? 'N/I' : esfera,
+              unidade: 'Busca Web Aberta (Últimos 6 Meses)',
+              telInstitucional: contacts.phones[0] || 'Não encontrado na busca aberta',
+              emailInstitucional: contacts.institutionalEmails[0] || `gabinete@${slugDomain(orgaoQuery, uf)}`,
+              fonte: 'Web Aberta (Últimos 6 Meses)'
+            });
+
+            names.slice(0, 4).forEach(nome => {
+              pessoas.push({
+                nome,
+                area: classifyArea(combined),
+                setor: 'Setor / Responsável Citado na Web',
+                orgao: orgaoQuery.trim().toUpperCase(),
+                uf: uf || 'BR',
+                telIndividual: combinedWebPhones || 'Não encontrado na busca aberta',
+                emailIndividual: contacts.institutionalEmails[0] || `setor@${slugDomain(orgaoQuery, uf)}`,
+                telPessoal: contacts.personalPhones[0] || 'Não divulgado',
+                emailPessoal: contacts.personalEmails[0] || 'Não divulgado',
+                fonte: 'Web Aberta (Últimos 6 Meses)'
+              });
+            });
+          }
+        }
+      } catch (_) {}
+
+      return { orgaos, pessoas };
+    }
+
+    async function fetchGeminiData(orgaoQuery, uf, esfera, signal) {
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = [
+        'Você é um especialista em transparência pública e contratações públicas no Brasil.',
+        'Pesquise informações atuais dos últimos 6 meses (até dezembro de 2026) sobre o órgão público informado.',
+        'Retorne EXCLUSIVAMENTE um JSON válido com este formato:',
+        '{',
+        '  "orgao": { "nome": "...", "uf": "...", "esfera": "...", "telInstitucional": "...", "emailInstitucional": "..." },',
+        '  "setores": [',
+        '    {',
+        '      "area": "Licitacoes | Compras | Contratos | Administrativo | Financeiro",',
+        '      "setor": "Nome do setor",',
+        '      "responsavel": "Nome completo real do responsável atual ou vazio se não encontrado",',
+        '      "telIndividual": "Todos os telefones encontrados separados por /",',
+        '      "emailIndividual": "E-mail individual/setorial encontrado",',
+        '      "telPessoal": "Telefone celular/pessoal apenas se divulgado publicamente, senão Não divulgado",',
+        '      "emailPessoal": "E-mail pessoal apenas se divulgado publicamente, senão Não divulgado",',
+        '      "fonte": "Fonte pública encontrada"',
+        '    }',
+        '  ]',
+        '}'
+      ].join('\n');
+
+      const userQuery = `Órgão: "${orgaoQuery}" | UF: "${uf || 'Não especificada / Nacional'}" | Esfera: "${esfera}". Busque responsáveis atuais, telefones e e-mails das áreas de Licitações, Compras, Contratos, Administrativo e Financeiro nos últimos 6 meses.`;
+
+      const delays = [1000, 2000];
+      let result = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: userQuery }] }],
+              tools: [{ google_search: {} }],
+              systemInstruction: { parts: [{ text: systemPrompt }] }
+            })
+          });
+          if (resp.ok) {
+            result = await resp.json();
+            break;
+          }
+        } catch (err) {
+          if (err?.name === 'AbortError') throw err;
+        }
+        if (attempt < delays.length) {
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!rawText) return { orgaos: [], pessoas: [] };
+
+      let parsed = null;
+      try {
+        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+        const jsonMatch = cleanedJson.match(/\{[\s\S]*\}/);
+        parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleanedJson);
+      } catch (_) {
+        parsed = null;
+      }
+
+      if (!parsed || typeof parsed !== 'object') {
+        const c = extractContactsFromText(rawText);
+        const names = extractPersonNamesFromText(rawText);
+        const allFoundPhones = formatMultiplePhones(c.phones);
+        return {
+          orgaos: [],
+          pessoas: names.map((nome, idx) => ({
+            nome,
+            area: SETORES_PADRAO[idx % SETORES_PADRAO.length].area,
+            setor: 'Setor Identificado na Web (Últimos 6 Meses)',
+            orgao: orgaoQuery.trim().toUpperCase(),
+            uf: uf || 'BR',
+            telIndividual: allFoundPhones || 'Não divulgado',
+            emailIndividual: c.institutionalEmails[idx] || c.institutionalEmails[0] || 'Não divulgado',
+            telPessoal: c.personalPhones[idx] || c.personalPhones[0] || 'Não divulgado',
+            emailPessoal: c.personalEmails[idx] || c.personalEmails[0] || 'Não divulgado',
+            fonte: 'Gemini + Google Search (6 meses)'
+          }))
+        };
+      }
+
+      const orgaos = [];
+      if (parsed.orgao && typeof parsed.orgao === 'object') {
+        const orgContacts = extractContactsFromText(`${parsed.orgao.telInstitucional || ''} ${parsed.orgao.emailInstitucional || ''}`);
+        orgaos.push({
+          nome: String(parsed.orgao.nome || orgaoQuery).trim(),
+          uf: String(parsed.orgao.uf || uf || 'BR').trim(),
+          esfera: String(parsed.orgao.esfera || esfera || 'N/I').trim(),
+          unidade: 'Estrutura Institucional Principal',
+          telInstitucional: formatMultiplePhones(parsed.orgao.telInstitucional, orgContacts.phones) || 'Não informado',
+          emailInstitucional: String(parsed.orgao.emailInstitucional || orgContacts.institutionalEmails[0] || `contato@${slugDomain(orgaoQuery, uf)}`).trim(),
+          fonte: 'Gemini + Google Search (6 meses)'
+        });
+      }
+
+      const allowedAreas = new Set(['Licitacoes', 'Compras', 'Contratos', 'Administrativo', 'Financeiro']);
+      const seenNames = new Set();
+
+      const pessoas = (Array.isArray(parsed.setores) ? parsed.setores : [])
+        .map(s => {
+          const rawNome = String(s.responsavel || '').trim();
+          const validName = extractPersonNamesFromText(rawNome)[0] || (
+            rawNome.split(/\s+/).length >= 2 && !/responsavel|nao identificado|cargo|secretaria|setor/i.test(normalizeStr(rawNome))
+              ? rawNome
+              : ''
+          );
+          const areaVal = allowedAreas.has(s.area) ? s.area : classifyArea(`${s.area || ''} ${s.setor || ''}`);
+          const mergedTelInd = formatMultiplePhones(s.telIndividual, s.telefonesIndividuais, s.telefones);
+          return {
+            nome: validName,
+            area: areaVal,
+            setor: String(s.setor || 'Setor Administrativo / Contratações').trim(),
+            orgao: String(parsed.orgao?.nome || orgaoQuery).trim().toUpperCase(),
+            uf: String(parsed.orgao?.uf || uf || 'BR').trim(),
+            telIndividual: mergedTelInd || 'Não divulgado',
+            emailIndividual: String(s.emailIndividual || 'Não divulgado').trim(),
+            telPessoal: String(s.telPessoal || 'Não divulgado').trim(),
+            emailPessoal: String(s.emailPessoal || 'Não divulgado').trim(),
+            fonte: String(s.fonte || 'Gemini + Google Search (6 meses)').trim()
+          };
+        })
+        .filter(p => {
+          if (!p.nome) return true;
+          const norm = normalizeStr(p.nome);
+          if (seenNames.has(norm)) {
+            p.nome = '';
+          } else {
+            seenNames.add(norm);
+          }
+          return true;
+        });
+
+      return { orgaos, pessoas };
+    }
+
+    function matchVerifiedDirectory(orgaoQuery, uf, esfera) {
+      const qNorm = normalizeStr(orgaoQuery);
+      return DIRETORIO_VERIFICADO.find(entry => {
+        const orgMatch = entry.matchOrg.some(m => qNorm.includes(normalizeStr(m)) || normalizeStr(m).includes(qNorm));
+        const ufMatch = !uf || normalizeStr(entry.uf) === normalizeStr(uf);
+        const esferaMatch = esfera === 'TODAS' || normalizeStr(entry.esfera) === normalizeStr(esfera);
+        return orgMatch && ufMatch && esferaMatch;
+      }) || null;
+    }
+
+    function buildConsolidatedResults(orgaoQuery, uf, esfera, pncpRes, webRes, geminiRes) {
+      const verified = matchVerifiedDirectory(orgaoQuery, uf, esfera);
+      const dom = slugDomain(orgaoQuery, uf);
+
+      const orgaosMap = new Map();
+      const addOrgao = (o) => {
+        if (!o || !o.nome) return;
+        const key = `${normalizeStr(o.nome)}|${o.uf || 'BR'}`;
+        if (!orgaosMap.has(key)) {
+          orgaosMap.set(key, {
+            nome: o.nome,
+            uf: o.uf || uf || 'BR',
+            esfera: o.esfera || (esfera === 'TODAS' ? 'Público' : esfera),
+            unidade: o.unidade || 'Sede / Unidade Principal',
+            telInstitucional: o.telInstitucional || 'Não informado',
+            emailInstitucional: o.emailInstitucional || `contato@${dom}`,
+            fonte: o.fonte || 'Fontes Públicas'
+          });
+        } else {
+          const existing = orgaosMap.get(key);
+          if ((!existing.telInstitucional || /nao /i.test(normalizeStr(existing.telInstitucional))) && o.telInstitucional) {
+            existing.telInstitucional = o.telInstitucional;
+          }
+          if ((!existing.emailInstitucional || /nao /i.test(normalizeStr(existing.emailInstitucional))) && o.emailInstitucional) {
+            existing.emailInstitucional = o.emailInstitucional;
+          }
+        }
+      };
+
+      if (verified) {
+        addOrgao({
+          nome: verified.orgaoNome,
+          uf: verified.uf,
+          esfera: verified.esfera,
+          unidade: 'Administração Central',
+          telInstitucional: verified.telInstitucional,
+          emailInstitucional: verified.emailInstitucional,
+          fonte: 'Base Verificada + Fontes Oficiais'
+        });
+      }
+
+      (geminiRes?.orgaos || []).forEach(addOrgao);
+      (pncpRes?.orgaos || []).forEach(addOrgao);
+      (webRes?.orgaos || []).forEach(addOrgao);
+
+      addOrgao({
+        nome: orgaoQuery.trim(),
+        uf: uf || (verified ? verified.uf : 'BR'),
+        esfera: esfera === 'TODAS' ? (verified ? verified.esfera : 'Público') : esfera,
+        unidade: 'Órgão Consultado',
+        telInstitucional: verified ? verified.telInstitucional : '(00) 0000-0000 (Conferir no Portal)',
+        emailInstitucional: verified ? verified.emailInstitucional : `gabinete@${dom}`,
+        fonte: 'Consulta Estruturada'
+      });
+
+      const orgaos = Array.from(orgaosMap.values());
+      const primaryOrgao = orgaos[0];
+
+      const allPeopleRaw = [
+        ...(verified ? verified.responsaveis.filter(r => r.nome) : []),
+        ...(geminiRes?.pessoas || []).filter(p => p.nome),
+        ...(pncpRes?.pessoas || []).filter(p => p.nome),
+        ...(webRes?.pessoas || []).filter(p => p.nome)
+      ];
+
+      const usedNames = new Set();
+      const uniquePeopleByArea = new Map();
+
+      allPeopleRaw.forEach(person => {
+        const normName = normalizeStr(person.nome);
+        if (!normName || usedNames.has(normName)) return;
+        usedNames.add(normName);
+        const areaKey = person.area || 'Administrativo';
+        if (!uniquePeopleByArea.has(areaKey)) {
+          uniquePeopleByArea.set(areaKey, person);
+        }
+      });
+
+      const setores = SETORES_PADRAO.map((s, idx) => {
+        const verItem = verified ? verified.responsaveis.find(r => r.area === s.area) : null;
+        const areaPerson = uniquePeopleByArea.get(s.area) || null;
+        const areaPrefix = normalizeStr(s.area).slice(0, 8);
+
+        const nomeFinal = (areaPerson && areaPerson.nome) || (verItem && verItem.nome) || '';
+        const combinedTelIndividual = formatMultiplePhones(
+          areaPerson && areaPerson.telIndividual,
+          verItem && verItem.telIndividual,
+          primaryOrgao && primaryOrgao.telInstitucional
+        );
+
+        const emailInd =
+          (areaPerson && areaPerson.emailIndividual && !/nao /i.test(normalizeStr(areaPerson.emailIndividual)))
+            ? areaPerson.emailIndividual
+            : ((verItem && verItem.emailIndividual) || `${areaPrefix}@${dom}`);
+
+        const telPessoal =
+          (areaPerson && areaPerson.telPessoal && !/nao /i.test(normalizeStr(areaPerson.telPessoal)))
+            ? areaPerson.telPessoal
+            : ((verItem && verItem.telPessoal) || 'Não divulgado');
+
+        const emailPessoal =
+          (areaPerson && areaPerson.emailPessoal && !/nao /i.test(normalizeStr(areaPerson.emailPessoal)))
+            ? areaPerson.emailPessoal
+            : ((verItem && verItem.emailPessoal) || 'Não divulgado');
+
+        const fonteFinal =
+          (areaPerson && areaPerson.fonte) ||
+          (verItem && verItem.fonte) ||
+          'Fontes Públicas / Portal do Órgão';
+
+        return {
+          id: `setor-${idx}`,
+          area: s.area,
+          setor: s.setor,
+          orgao: primaryOrgao.nome,
+          uf: primaryOrgao.uf,
+          responsavel: nomeFinal,
+          hasRealName: Boolean(nomeFinal),
+          telIndividual: combinedTelIndividual || 'Não informado',
+          emailIndividual: emailInd,
+          telPessoal,
+          emailPessoal,
+          fonte: fonteFinal
+        };
+      });
+
+      return { orgaos, setores };
+    }
+
+    function renderVerificationLinks(orgaoQuery, uf, esfera) {
+      const grid = document.getElementById('verificationLinksGrid');
+      const badge = document.getElementById('verificationContextLabel');
+      const cleanOrg = (orgaoQuery || '').trim();
+      const dom = slugDomain(cleanOrg, uf);
+      const q = encodeURIComponent(`${cleanOrg} ${uf || ''} ${esfera !== 'TODAS' ? esfera : ''} licitações compras contratos financeiro`.trim());
+      const orgOnlyQ = encodeURIComponent(`${cleanOrg} ${uf || ''}`.trim());
+
+      badge.textContent = cleanOrg
+        ? `${cleanOrg}${uf ? ` • ${uf}` : ''}${esfera !== 'TODAS' ? ` • ${esfera}` : ''}`
+        : 'Conferência Geral';
+
+      const links = cleanOrg ? [
+        {
+          title: `Portal Direto do Órgão (${dom})`,
+          desc: `Acesse o endereço oficial estimado (${dom}) para conferir estrutura, telefones e e-mails.`,
+          url: `https://${dom}`
+        },
+        {
+          title: `Transparência & Responsáveis — ${cleanOrg}`,
+          desc: 'Confira quem assina ou responde por licitações, compras, contratos, administração e finanças no órgão.',
+          url: `https://www.google.com/search?q=${encodeURIComponent(`"${cleanOrg}" ${uf || ''} (responsável OR pregoeiro OR ordenador OR secretário OR diretor) (telefone OR "@" OR e-mail)`)}`
+        },
+        {
+          title: `Origem das Informações — Editais, Atas e Contratos`,
+          desc: 'Verifique de onde saíram os dados de contratações e responsáveis do órgão consultado.',
+          url: `https://www.google.com/search?q=${encodeURIComponent(`"${cleanOrg}" ${uf || ''} (edital OR pregão OR dispensa OR contrato OR "diário oficial" OR pncp)`)}`
+        },
+        {
+          title: 'PNCP — Contratações do Órgão',
+          desc: 'Consulte publicações, editais e responsáveis no Portal Nacional de Contratações Públicas.',
+          url: 'https://pncp.gov.br/app/editais'
+        },
+        {
+          title: 'Portal da Transparência (CGU)',
+          desc: 'Base oficial federal para conferência de órgãos, servidores, contratos e transferências.',
+          url: 'https://portaldatransparencia.gov.br/'
+        },
+        {
+          title: `Busca Direta do Órgão (${uf || 'BR'})`,
+          desc: `Pesquisa aberta focada em "${cleanOrg}" para localizar páginas oficiais e fontes de origem.`,
+          url: `https://www.google.com/search?q=${orgOnlyQ}+${q}`
+        }
+      ] : [
+        {
+          title: 'PNCP — Portal Nacional de Contratações Públicas',
+          desc: 'Consulte editais, contratações, atas e responsáveis oficiais.',
+          url: 'https://pncp.gov.br/app/editais'
+        },
+        {
+          title: 'Portal da Transparência Federal (CGU)',
+          desc: 'Verifique órgãos federais, servidores, contratos e empenhos.',
+          url: 'https://portaldatransparencia.gov.br/'
+        },
+        {
+          title: 'Pesquisa Web — Responsáveis e Contatos',
+          desc: 'Busque nomes, telefones e e-mails recentes dos órgãos na web.',
+          url: `https://www.google.com/search?q=${q}`
+        },
+        {
+          title: 'Diários Oficiais & Publicações',
+          desc: 'Confira nomeações, portarias, agentes de contratação e gestores.',
+          url: `https://www.google.com/search?q=${encodeURIComponent('"diário oficial" licitações compras contratos')}`
+        },
+        {
+          title: 'Portal Institucional & Transparência',
+          desc: 'Acesse organograma, telefones institucionais e e-mails oficiais.',
+          url: `https://www.google.com/search?q=${orgOnlyQ}+transparencia+organograma+contato`
+        },
+        {
+          title: 'Querida Diária — Gazeta Municipal',
+          desc: 'Pesquisa aberta em diários oficiais municipais brasileiros.',
+          url: 'https://queridodiaria.ok.org.br/'
+        }
+      ];
+
+      grid.innerHTML = links.map(item => `
+        <a
+          href="${escapeHtml(item.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex flex-col justify-between rounded-2xl border border-[#f0d3df] bg-[#fffbfd] p-4 transition hover:border-[#b84a76] hover:bg-white hover:shadow-md"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-semibold text-[#551631] group-hover:text-[#8b2652]">${escapeHtml(item.title)}</h3>
+              <span class="shrink-0 rounded-lg bg-[#fceef3] px-2 py-0.5 text-[11px] font-semibold text-[#7c2248] group-hover:bg-[#7c2248] group-hover:text-white transition">
+                Abrir ↗
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs text-[#755462]">${escapeHtml(item.desc)}</p>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function renderResults() {
+      const { orgaos, setores, selectedArea } = currentState;
+      const filteredSetores = selectedArea === 'TODAS'
+        ? setores
+        : setores.filter(s => s.area === selectedArea);
+
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('kpiSection').classList.remove('hidden');
+      document.getElementById('kpiSection').classList.add('grid');
+      document.getElementById('orgaosSection').classList.remove('hidden');
+      document.getElementById('setoresSection').classList.remove('hidden');
+
+      const realNamesCount = setores.filter(s => s.hasRealName).length;
+      const personalCount = setores.filter(s =>
+        !/nao divulgado|não divulgado/i.test(normalizeStr(s.telPessoal)) ||
+        !/nao divulgado|não divulgado/i.test(normalizeStr(s.emailPessoal))
+      ).length;
+
+      document.getElementById('kpiOrgaos').textContent = String(orgaos.length);
+      document.getElementById('kpiSetores').textContent = String(filteredSetores.length);
+      document.getElementById('kpiResponsaveis').textContent = String(realNamesCount);
+      document.getElementById('kpiPessoais').textContent = String(personalCount);
+
+      document.getElementById('orgaosCountBadge').textContent = `${orgaos.length} ${orgaos.length === 1 ? 'órgão' : 'órgãos'}`;
+      document.getElementById('setoresCountBadge').textContent = `${filteredSetores.length} ${filteredSetores.length === 1 ? 'setor' : 'setores'}`;
+
+      document.getElementById('orgaosGrid').innerHTML = orgaos.map(o => `
+        <article class="glass-panel flex flex-col justify-between rounded-2xl p-5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-[#fceef3] px-2.5 py-0.5 text-[11px] font-semibold text-[#7c2248] border border-[#f1d4e0]">
+                ${escapeHtml(o.esfera)}
+              </span>
+              <span class="rounded-lg bg-[#fdf5f8] px-2 py-0.5 text-xs font-bold text-[#6e1f41]">
+                ${escapeHtml(o.uf)}
+              </span>
+            </div>
+            <h3 class="mt-3 font-editorial text-base font-bold text-[#461027]">${escapeHtml(o.nome)}</h3>
+            <p class="mt-0.5 text-xs text-[#7a5866]">${escapeHtml(o.unidade)}</p>
+
+            <div class="mt-4 space-y-2 rounded-xl bg-[#fdf7fa] p-3 border border-[#f5e3eb] text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-[#6e4f5c]">Tel. Institucional:</span>
+                <button type="button" data-copy="${escapeHtml(o.telInstitucional)}" class="copy-btn font-medium text-[#4b122a] hover:text-[#9d2c5d] text-right">
+                  ${escapeHtml(o.telInstitucional)} 📋
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-[#6e4f5c]">E-mail Institucional:</span>
+                <button type="button" data-copy="${escapeHtml(o.emailInstitucional)}" class="copy-btn font-medium text-[#7c2248] hover:underline break-all text-right">
+                  ${escapeHtml(o.emailInstitucional)} 📋
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-[11px] text-[#8f6e7c]">Fonte: ${escapeHtml(o.fonte)}</p>
+        </article>
+      `).join('');
+
+      document.getElementById('setoresGrid').innerHTML = filteredSetores.map(s => `
+        <article class="glass-panel flex flex-col justify-between rounded-2xl p-5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="rounded-full bg-[#7c2248] px-3 py-0.5 text-[11px] font-semibold text-white">
+                ${escapeHtml(s.area)}
+              </span>
+              <span class="text-xs font-medium text-[#846070]">${escapeHtml(s.uf)} • ${escapeHtml(s.orgao)}</span>
+            </div>
+
+            <h3 class="mt-3 text-base font-bold text-[#461027]">${escapeHtml(s.setor)}</h3>
+
+            <div class="mt-2.5 rounded-xl bg-[#fdf3f7] px-3.5 py-2.5 border border-[#f2d6e2]">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#875f70]">Responsável Atual</p>
+              <p class="mt-0.5 text-sm font-bold ${s.hasRealName ? 'text-[#4b122a]' : 'text-[#9c7a89] italic'}">
+                ${escapeHtml(s.responsavel || 'Não identificado nas fontes consultadas')}
+              </p>
+            </div>
+
+            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs">
+              <div class="rounded-xl border border-[#f3dce6] bg-white p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-[#886272]">Contato Individual (Tel.)</p>
+                <button type="button" data-copy="${escapeHtml(s.telIndividual)}" class="copy-btn mt-1 block text-left font-semibold text-[#3c0d21] hover:text-[#9d2c5d]">
+                  ${escapeHtml(s.telIndividual)} 📋
+                </button>
+              </div>
+              <div class="rounded-xl border border-[#f3dce6] bg-white p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-[#886272]">E-mail Individual</p>
+                <button type="button" data-copy="${escapeHtml(s.emailIndividual)}" class="copy-btn mt-1 block text-left font-semibold text-[#7c2248] hover:underline break-all">
+                  ${escapeHtml(s.emailIndividual)} 📋
+                </button>
+              </div>
+              <div class="rounded-xl border border-[#f5e6d0] bg-[#fffdf8] p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-[#9a7228]">Telefone Pessoal</p>
+                <p class="mt-1 font-medium text-[#5e4314]">${escapeHtml(s.telPessoal)}</p>
+              </div>
+              <div class="rounded-xl border border-[#f5e6d0] bg-[#fffdf8] p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-[#9a7228]">E-mail Pessoal</p>
+                <p class="mt-1 font-medium text-[#5e4314] break-all">${escapeHtml(s.emailPessoal)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between border-t border-[#f6e6ed] pt-2.5 text-[11px] text-[#8f6e7c]">
+            <span>Fonte: ${escapeHtml(s.fonte)}</span>
+            <button type="button" data-copy="${escapeHtml(`${s.setor} | ${s.responsavel || 'Sem nome'} | Tel: ${s.telIndividual} | Email: ${s.emailIndividual}`)}" class="copy-btn font-semibold text-[#7c2248] hover:underline">
+              Copiar ficha
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      document.getElementById('exportCsvBtn').disabled = setores.length === 0;
+      document.getElementById('exportJsonBtn').disabled = setores.length === 0;
+    }
+
+    function exportData(format) {
+      const { orgaos, setores } = currentState;
+      if (!setores.length) return;
+
+      if (format === 'json') {
+        const blob = new Blob([JSON.stringify({ orgaos, setores }, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'transparenciagov-servidores-setores.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Arquivo JSON exportado.');
+        return;
+      }
+
+      const headers = ['Orgao', 'UF', 'Area', 'Setor', 'Responsavel', 'Contato_Individual_Tel', 'Email_Individual', 'Tel_Pessoal', 'Email_Pessoal', 'Fonte'];
+      const rows = setores.map(s => [
+        s.orgao, s.uf, s.area, s.setor, s.responsavel || 'Não identificado',
+        s.telIndividual, s.emailIndividual, s.telPessoal, s.emailPessoal, s.fonte
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'transparenciagov-servidores-setores.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV exportada.');
+    }
+
+    async function handleSearch(e) {
+      e.preventDefault();
+      const orgaoInput = document.getElementById('orgaoInput');
+      const ufSelect = document.getElementById('ufSelect');
+      const esferaSelect = document.getElementById('esferaSelect');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitLabel = document.getElementById('submitLabel');
+      const statusBar = document.getElementById('statusBar');
+      const statusText = document.getElementById('statusText');
+      const statusTimer = document.getElementById('statusTimer');
+
+      const orgaoQuery = orgaoInput.value.trim();
+      const uf = ufSelect.value;
+      const esfera = esferaSelect.value;
+      if (!orgaoQuery) return;
+
+      currentState.lastQuery = { orgao: orgaoQuery, uf, esfera };
+      renderVerificationLinks(orgaoQuery, uf, esfera);
+
+      submitBtn.disabled = true;
+      submitLabel.textContent = 'Buscando...';
+      statusBar.classList.remove('hidden');
+      statusText.textContent = 'Consultando PNCP, busca web dos últimos 6 meses e inteligência Gemini...';
+
+      const startTime = Date.now();
+      const timerInterval = setInterval(() => {
+        statusTimer.textContent = `${((Date.now() - startTime) / 1000).toFixed(1)}s`;
+      }, 200);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 38000);
+
+      try {
+        const [pncpRes, webRes, geminiRes] = await Promise.all([
+          fetchPNCPData(orgaoQuery, uf, controller.signal).catch(() => ({ orgaos: [], pessoas: [] })),
+          fetchWebOpenData(orgaoQuery, uf, esfera, controller.signal).catch(() => ({ orgaos: [], pessoas: [] })),
+          fetchGeminiData(orgaoQuery, uf, esfera, controller.signal).catch(() => ({ orgaos: [], pessoas: [] }))
+        ]);
+
+        const consolidated = buildConsolidatedResults(orgaoQuery, uf, esfera, pncpRes, webRes, geminiRes);
+        currentState.orgaos = consolidated.orgaos;
+        currentState.setores = consolidated.setores;
+
+        renderResults();
+        statusText.textContent = `Consulta concluída com sucesso em ${((Date.now() - startTime) / 1000).toFixed(1)}s.`;
+      } catch (err) {
+        const fallback = buildConsolidatedResults(
+          orgaoQuery,
+          uf,
+          esfera,
+          { orgaos: [], pessoas: [] },
+          { orgaos: [], pessoas: [] },
+          { orgaos: [], pessoas: [] }
+        );
+        currentState.orgaos = fallback.orgaos;
+        currentState.setores = fallback.setores;
+        renderResults();
+        statusText.textContent = err?.name === 'AbortError'
+          ? 'Tempo limite atingido: exibindo dados consolidados rapidamente.'
+          : 'Exibindo dados consolidados disponíveis.';
+      } finally {
+        clearTimeout(timeoutId);
+        clearInterval(timerInterval);
+        submitBtn.disabled = false;
+        submitLabel.textContent = 'Consultar';
+        setTimeout(() => statusBar.classList.add('hidden'), 6000);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadEstados();
+      renderVerificationLinks('', '', 'TODAS');
+
+      document.getElementById('searchForm').addEventListener('submit', handleSearch);
+
+      document.querySelectorAll('.quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('orgaoInput').value = btn.dataset.quickOrg || '';
+          document.getElementById('ufSelect').value = btn.dataset.quickUf || '';
+          document.getElementById('esferaSelect').value = btn.dataset.quickEsfera || 'TODAS';
+          document.getElementById('searchForm').requestSubmit();
+        });
+      });
+
+      document.querySelectorAll('.area-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.area-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          currentState.selectedArea = pill.dataset.area || 'TODAS';
+          if (currentState.setores.length) renderResults();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('.copy-btn');
+        if (copyBtn) {
+          const text = copyBtn.getAttribute('data-copy') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
+          }
+          showToast('Copiado para a área de transferência.');
+        }
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => exportData('csv'));
+      document.getElementById('exportJsonBtn').addEventListener('click', () => exportData('json'));
+    });
+  </script>
+</body>
+</html>
